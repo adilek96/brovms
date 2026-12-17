@@ -8,7 +8,8 @@ import numpy as np
 import win32crypt
 from fastapi import APIRouter,HTTPException,Request,Response
 from pydantic import BaseModel,Field,ConfigDict,model_validator
-from ai import live,profiles,recognition,vision
+from ai import live,profiles,recognition,vision,storage
+import sqlite3
 
 router=APIRouter(prefix="/analytics")
 lock=threading.RLock()
@@ -141,17 +142,20 @@ def add_counts(key,stamp,source,increments):
     if not any(increments):
         return
     day=time.strftime("%Y-%m-%d",time.localtime(stamp))
-    with profiles.connection() as db:
-        db.execute("""INSERT INTO counts VALUES(?,?,?,?,?,?,?) ON CONFLICT(camera,day,source)
+    try:
+        with storage.linked() as (db,schema):
+            db.execute(f"""INSERT INTO {schema}.counts VALUES(?,?,?,?,?,?,?) ON CONFLICT(camera,day,source)
           DO UPDATE SET people_in=people_in+excluded.people_in,people_out=people_out+excluded.people_out,
           cars_in=cars_in+excluded.cars_in,cars_out=cars_out+excluded.cars_out""",(key,day,source,*increments))
+    except sqlite3.Error:
+        return False
 
 
 @router.get("/stats/{key}")
 def stats(key:str,day:str):
-    with profiles.connection() as db:
+    with storage.linked() as (db,schema):
         totals={row["source"]:[row[c] for c in counter_names] for row in db.execute(
-            "SELECT * FROM counts WHERE camera=? AND day=?",(key,day))}
+            f"SELECT * FROM {schema}.counts WHERE camera=? AND day=?",(key,day))}
     stamp,labels=status.get(key,(0,[]))
     return dict(totals=totals,heat=heat.get(key,[]),labels=labels if time.time()-stamp<5 else [])
 

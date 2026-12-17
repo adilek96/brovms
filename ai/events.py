@@ -2,7 +2,7 @@
 import json
 import sqlite3
 import cv2
-from ai import profiles,ops,policy,engine
+from ai import profiles,ops,policy,engine,storage
 
 
 def detector():
@@ -61,10 +61,13 @@ def process(row,path,cache):
     except (OSError,cv2.error,ValueError,RuntimeError):
         items,totals=None,[0]*4
         cache.pop(key,None)
-    with profiles.connection() as db:
-        if not db.execute("UPDATE analysis SET result=? WHERE clip=? AND result IS NULL",
-                          (json.dumps(items),row["id"])).rowcount:
+    with storage.linked() as (db,schema):
+        result=json.dumps(items)
+        if not db.execute("UPDATE main.analysis SET result=? WHERE clip=? AND result IS NULL",
+                          (result if schema=="main" else "[]",row["id"])).rowcount:
             return
+        if schema!="main":
+            db.execute("INSERT INTO metrics.analysis VALUES(?,?)",(row["id"],result))
     policy.add_counts(key,start,"archive",totals)
     if rules.notify:
         for offset,kind in items or []:

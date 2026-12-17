@@ -15,3 +15,5 @@ node_modules/
 *.mov
 *.pem
 *.key
+/build/
+/dist/

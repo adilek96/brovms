@@ -15,7 +15,7 @@ from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from ai import live, profiles
+from ai import live, profiles, storage
 
 router = APIRouter(prefix="/archive")
 jobs = {}
@@ -28,6 +28,7 @@ warning = ""
 
 
 def init():
+    storage.init()
     with profiles.connection() as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS storage (id INTEGER PRIMARY KEY, folder TEXT, days INTEGER);
@@ -39,12 +40,15 @@ def init():
         CREATE TABLE IF NOT EXISTS analysis(clip TEXT PRIMARY KEY,result TEXT);
         CREATE INDEX IF NOT EXISTS clip_time ON clips(started);
         """)
-        db.execute("INSERT OR IGNORE INTO storage VALUES(1,?,0)", (str(Path.home() / "Videos"),))
+        default=Path.home() / "Videos"
+        if not default.is_dir():
+            default=profiles.database.parent
+        db.execute("INSERT OR IGNORE INTO storage VALUES(1,?,0)", (str(default),))
 
 
 def settings():
     with profiles.connection() as db:
-        return dict(db.execute("SELECT folder,days FROM storage WHERE id=1").fetchone())
+        return dict(db.execute("SELECT folder,days FROM storage WHERE id=1").fetchone(),reserve=storage.options(db)["reserve"])
 
 
 def directory(folder):
@@ -116,6 +120,7 @@ def maintenance():
     while not halt.is_set():
         try:
             expire()
+            storage.expire()
         except (sqlite3.Error, OSError):
             warning = "Ошибка очистки архива"
         halt.wait(300)
@@ -164,8 +169,9 @@ def copy_stream(job, container):
                 out = None
                 store(job,path,started,rules)
             if out is None:
-                folder = directory(settings()["folder"]).resolve()
-                if shutil.disk_usage(folder).free < RESERVE:
+                cfg=settings()
+                folder = directory(cfg["folder"]).resolve()
+                if shutil.disk_usage(folder).free < cfg["reserve"]*RESERVE:
                     raise OSError()
                 path = folder / (uuid.uuid4().hex+".mp4")
                 started = time.time()
@@ -178,7 +184,7 @@ def copy_stream(job, container):
                 job["status"] = "Запись · "+codec.upper()+" · исходный поток"
             if time.monotonic()>=check:
                 check = time.monotonic()+5
-                if shutil.disk_usage(folder).free < RESERVE:
+                if shutil.disk_usage(folder).free < cfg["reserve"]*RESERVE:
                     raise OSError()
             packet.dts -= origin
             packet.pts -= origin
@@ -291,11 +297,20 @@ def clips(request: Request, start: float, end: float):
     profiles.check(request)
     if not 0 < end-start <= 26*3600:
         raise HTTPException(400)
-    with profiles.connection() as db:
-        return [dict(row,events=json.loads(row["events"]) if row["events"] else [])
-                for row in db.execute("""SELECT id,camera,title,started,duration,bytes,
+    try:
+        with storage.linked() as (db,schema):
+            return list_clips(db,schema,start,end)
+    except sqlite3.Error:
+        with profiles.connection() as db:
+            return list_clips(db,None,start,end)
+
+
+def list_clips(db,schema,start,end):
+    events="NULL" if not schema else f"(SELECT result FROM {schema}.analysis WHERE clip=clips.id)"
+    return [dict(row,events=json.loads(row["events"]) if row["events"] else [])
+                for row in db.execute(f"""SELECT id,camera,title,started,duration,bytes,
                 EXISTS(SELECT 1 FROM analysis WHERE clip=clips.id AND result IS NULL) AS pending,
-                (SELECT result FROM analysis WHERE clip=clips.id) AS events
+                {events} AS events
             FROM clips WHERE started+duration>? AND started<? ORDER BY started""",
             (start,end))]
 

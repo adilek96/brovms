@@ -186,12 +186,9 @@ async function runAction(fn){
   try{$('#recError').textContent='';await fn()}
   catch(e){$('#recError').textContent=e.message}
 }
-let configured=false, previous=''
+let previous=''
 async function refreshJobs(){
   const s=await api('/status')
-  if(!configured){
-    $('#folder').value=s.folder;$('#days').value=s.days;configured=true
-  }
   $('#free').textContent=(s.free==null?'Диск недоступен':(s.free/1024**3).toFixed(1)+' ГБ свободно')+' · '+(s.days?s.days+' дн.':'Без удаления')+' '+s.warning
   const key=JSON.stringify(s.jobs)
   if(previous===key)return
@@ -209,14 +206,6 @@ async function refreshJobs(){
     box.append(row)
   }
 }
-$('#apply').onclick=()=>runAction(async()=>{
-  const days=$('#days').valueAsNumber
-  if(!Number.isInteger(days)||days<0||days>3650)throw Error('Введите целое число от 0 до 3650')
-  if(days&&!confirm('Автоматически удалять все записи broVMS старше '+days+' дн., включая записи в предыдущих папках?'))return
-  await api('/settings','PUT',{folder:$('#folder').value.trim(),days})
-  await refreshJobs()
-  $('#recError').textContent='Сохранено. Новая папка применяется со следующего фрагмента.'
-})
 async function monitor(){
   try{await refreshJobs()}catch{$('#free').textContent='Сервер записи недоступен';previous='';$('#jobs').replaceChildren()}
   setTimeout(monitor,2500)

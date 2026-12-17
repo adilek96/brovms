@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>broVMS · Наблюдение</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="live.css">
-<link rel="stylesheet" href="/ops.css"><header><b>bro<span>VMS</span></b><nav><a aria-current="page" href="/live.html">Наблюдение</a><a href="/">Видеоархив</a><a href="/ops.html">Объект</a><a data-admin hidden href="/analytics.html" target="_blank" rel="noopener">Аналитика</a></nav><small id="summary"></small><time id="clock"></time></header>
+<link rel="stylesheet" href="/ops.css"><header><b>bro<span>VMS</span></b><nav><a aria-current="page" href="/live.html">Наблюдение</a><a href="/">Видеоархив</a><a href="/ops.html">Объект</a><a data-admin hidden href="/analytics.html" target="_blank" rel="noopener">Аналитика</a></nav><small id="summary"></small><time id="clock"></time><a href="/settings.html" target="_blank" rel="noopener" data-admin hidden>Настройки</a></header>
 <div class="console">
 <div class="stage"><div class="tools"><strong>Видеостена</strong><div id="layouts"></div><button id="discover" data-admin hidden>Найти камеры</button><button id="add">＋ Добавить камеру</button></div>
 <section hidden id="results"></section><section id="saved" hidden><strong>Сохранённые камеры</strong><div id="items"></div></section>
@@ -20,12 +20,7 @@
 <label class="remember"><input id="autoRecord" type="checkbox"> Возобновлять следующую запись при запуске broVMS</label>
 <p>Для автозапуска Windows зашифрует адрес и пароль камеры в вашей учётной записи. «Остановить» удалит эти данные и отключит автозапуск.</p>
 <div id="jobs"></div><output id="recError"></output>
-<details data-admin hidden><summary>Хранилище и срок хранения</summary>
-<div class="prefs"><label>Папка на диске<input id="folder" placeholder="D:\Video"></label>
-<label>Хранить дней · 0 без удаления<input id="days" type="number" min="0" max="3650" step="1"></label>
-<button id="apply">Сохранить</button></div>
-<p>Укажите полный путь к существующей папке. Записи появятся в подпапке broVMS-Archive. Срок действует на весь архив, включая прежние папки.</p>
-</details></section>
+<div data-admin hidden><a style="display:inline-block;color:#63e3cb" target="_blank" rel="noopener" href="/settings.html">Настроить хранилище →</a></div></section>
 </aside></div>
 <dialog><form autocomplete="off">
 <h2>Подключить камеру</h2>

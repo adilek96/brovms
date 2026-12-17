@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 import threading
-from ai import archive, events, vision, onvif, access, ops, policy
+from ai import archive, events, vision, onvif, access, ops, policy, storage
 from pathlib import Path
 import cv2
 import numpy as np
@@ -40,6 +40,7 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan)
 app.middleware("http")(access.gate)
 app.include_router(access.router)
+app.include_router(storage.router)
 app.include_router(policy.router)
 app.include_router(ops.router)
 app.include_router(archive.router)

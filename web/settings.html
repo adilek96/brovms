@@ -1,0 +1,37 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>broVMS · Хранилище</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/ops.css"><link rel="stylesheet" href="/settings.css">
+<header><b>bro<span>VMS</span></b><a href="/live.html">Наблюдение</a><a href="/">Видеоархив</a><a href="/analytics.html">Аналитика</a><a href="/ops.html">Объект</a><a aria-current="page" href="/settings.html">Настройки</a></header>
+<div class="wrap">
+<div class="heading"><h1>Хранилище</h1><button id="refresh">Обновить</button></div>
+<form id="settings">
+<div class="panels">
+<section>
+<nav><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4"/></svg>Видеозаписи</nav>
+<div class="pad">
+<div id="videoSpace"></div>
+<label for="folder">Папка для новых записей</label>
+<div class="path"><input required id="folder" spellcheck="false"><button type="button" data-for="folder">Обзор…</button></div>
+<p>В выбранной папке появится broVMS-Archive. Новый путь применяется со следующего фрагмента. Старые записи остаются на своих местах.</p>
+<div class="fields"><label>Хранить, дней<input required type="number" id="days" min="0" max="3650"></label>
+<label>Резерв, ГиБ<input required type="number" id="reserve" min="1" max="4096"></label></div>
+<p>Если свободного места меньше резерва, запись приостанавливается. После освобождения места сервер повторяет подключение.</p>
+</div></section>
+<section>
+<nav><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>Аналитика и тревоги</nav>
+<div class="pad"><div id="dataSpace"></div>
+<label for="analytics">Папка базы результатов</label>
+<div class="path"><input required id="analytics" spellcheck="false"><button type="button" data-for="analytics">Обзор…</button></div>
+<p>В broVMS-Analytics копируются события, счётчики и журнал тревог. Старая база остаётся на диске. Пароли, профили камер и галерея лиц остаются в профиле Windows.</p>
+<label>Хранить результаты, дней<input required type="number" id="keep_days" min="0" max="3650"></label>
+<details><summary>Текущая база</summary><p id="database"></p></details>
+</div></section>
+</div>
+<div class="foot"><p>0 дней — без автоматического удаления по сроку. События на шкале архива доступны, пока сохранено соответствующее видео.</p>
+<button id="save" disabled class="primary">Сохранить настройки</button></div>
+<div id="msg" role="status"></div>
+</form>
+</div>
+<dialog id="picker"><nav>Выбор папки<button id="close" aria-label="Закрыть">×</button></nav>
+<div class="pad"><div class="path"><button id="up">↑ Вверх</button><strong id="location"></strong></div>
+<div id="dirs"></div><div id="error" role="status"></div><button class="primary" id="choose">Выбрать папку</button></div></dialog>
+<script type="module" src="/ops.js"></script><script type="module" src="/settings.js"></script></html>

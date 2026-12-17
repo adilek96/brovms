@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
-from ai import live, profiles
+from ai import live, profiles, storage
 
 router = APIRouter()
 
@@ -27,12 +27,12 @@ def init():
 
 def emit(camera,title,kind,stamp):
     try:
-        with profiles.connection() as db:
-            db.execute("""INSERT INTO alarms(camera,title,kind,stamp)
+        with storage.linked() as (db,schema):
+            db.execute(f"""INSERT INTO {schema}.alarms(camera,title,kind,stamp)
                 SELECT ?,?,?,? WHERE NOT EXISTS
-                (SELECT 1 FROM alarms WHERE camera=? AND kind=? AND stamp BETWEEN ? AND ?)""",
+                (SELECT 1 FROM {schema}.alarms WHERE camera=? AND kind=? AND stamp BETWEEN ? AND ?)""",
                 (camera,title,kind,stamp,camera,kind,stamp-60,stamp+60))
-            db.execute("DELETE FROM alarms WHERE id <= (SELECT max(id)-1000 FROM alarms)")
+
     except sqlite3.Error:
         return False
     return True
@@ -40,8 +40,8 @@ def emit(camera,title,kind,stamp):
 
 @router.get("/alerts")
 def alerts():
-    with profiles.connection() as db:
-        return [dict(r) for r in db.execute("SELECT * FROM alarms ORDER BY id DESC LIMIT 100")]
+    with storage.linked() as (db,schema):
+        return [dict(r) for r in db.execute(f"SELECT * FROM {schema}.alarms ORDER BY id DESC LIMIT 100")]
 
 
 class Ack(BaseModel):
@@ -50,8 +50,8 @@ class Ack(BaseModel):
 
 @router.post("/alerts/ack")
 def acknowledge(data:Ack, request:Request):
-    with profiles.connection() as db:
-        db.execute("UPDATE alarms SET ack=? WHERE id=? AND ack IS NULL",(request.state.user["name"],data.id))
+    with storage.linked() as (db,schema):
+        db.execute(f"UPDATE {schema}.alarms SET ack=? WHERE id=? AND ack IS NULL",(request.state.user["name"],data.id))
     return {"ok":True}
 
 
