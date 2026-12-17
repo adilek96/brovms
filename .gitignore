@@ -1,0 +1,17 @@
+﻿.venv/
+__pycache__/
+*.onnx
+*.mp4
+.env
+node_modules/
+# Local tools, secrets and runtime data
+/config.toml
+.env.*
+*.sqlite*
+*.db
+*.log
+*.avi
+*.mkv
+*.mov
+*.pem
+*.key

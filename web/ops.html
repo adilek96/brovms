@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>broVMS · Объект</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/ops.css">
+<header><b>bro<span>VMS</span></b><a data-operate href="/live.html">Наблюдение</a><a href="/">Видеоархив</a><a aria-current="page" href="/ops.html">Объект</a><a data-admin hidden href="/analytics.html" target="_blank" rel="noopener">Аналитика</a></header>
+<main id="ops">
+<section><nav>План объекта <button id="upload" data-admin hidden>Загрузить план</button><input hidden type="file" accept="image/png,image/jpeg" id="file"></nav>
+<div class="inner"><div class="row"><select id="pin" aria-label="Камера на плане"></select><button data-admin hidden id="unpin">Снять с плана</button></div>
+<p id="instruction"></p><div id="board" tabindex="0" aria-label="Карта камер"><img id="floor" hidden alt="План объекта"><div id="markers"></div></div>
+<output id="mapMsg"></output></div></section>
+<section id="alarms"><nav>Тревоги <button id="notify">Уведомления</button></nav>
+<div class="inner"><select id="filter" aria-label="Фильтр тревог"><option value="">Все события</option><option value="new">Без подтверждения</option><option>Человек</option><option>Автомобиль</option><option>Движение</option><option>Нет сигнала</option></select>
+<p id="alarmMsg"></p><div id="log"></div></div></section>
+<section data-admin hidden id="accounts"><nav>Пользователи</nav><div class="inner">
+<form id="create" class="row"><input required name="name" maxlength="48" placeholder="Логин" aria-label="Логин">
+<input type="password" required name="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="Пароль от 10 символов" aria-label="Пароль">
+<select name="role" aria-label="Роль"><option value="viewer">Наблюдатель</option><option value="operator">Оператор</option><option value="admin">Администратор</option></select>
+<button class="primary">Добавить</button></form>
+<p>Наблюдатель видит архив, план и тревоги. Оператор также управляет прямым эфиром, PTZ и записью, подтверждает тревоги. Администратор имеет полный доступ.</p>
+<output id="userMsg"></output><div id="users"></div></div></section>
+</main><dialog id="edit"><form id="editUser"><h2 id="editTitle"></h2>
+<select name="role" aria-label="Новая роль"><option value="viewer">Наблюдатель</option><option value="operator">Оператор</option><option value="admin">Администратор</option></select>
+<input type="password" name="password" minlength="10" maxlength="128" placeholder="Новый пароль (необязательно)" aria-label="Новый пароль" autocomplete="new-password">
+<p>Сохранение завершит открытые сеансы этого пользователя.</p><output id="editMsg"></output>
+<div class="row"><button class="primary">Сохранить</button><button type="button" id="cancelEdit">Отмена</button></div></form></dialog><script type="module" src="/ops.js"></script></html>

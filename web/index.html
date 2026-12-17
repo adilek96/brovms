@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>broVMS · Архив</title><link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/ops.css"><header><b>bro<span>VMS</span></b><a style="color:#65dfca" data-operate href="/live.html">Наблюдение</a> / Видеоархив <a href="/ops.html">Объект</a><a data-admin hidden href="/analytics.html" target="_blank" rel="noopener">Аналитика</a><small id="status">AI · Проверка</small></header>
+<section id="library" hidden>
+<nav><strong>Архив камер</strong><input type="date" id="day" aria-label="Дата"><select id="camera" aria-label="Камера"></select><button id="reload">Обновить</button><small id="total"></small></nav>
+<nav>События <select id="kind" aria-label="Тип события"><option value="">Все типы</option><option>Человек</option><option>Автомобиль</option><option>Движение</option></select>
+<select id="alerts" aria-label="Время события"></select><small id="analysis"></small></nav>
+<div id="track"><canvas id="timeline" height="34" title="Нажмите на бирюзовый участок для просмотра"></canvas>
+<div id="hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>
+<div id="pick"><input type="time" step="1" id="moment" aria-label="Время"><button id="go">Перейти</button><select id="clips" aria-label="Фрагмент"></select><output id="hint"></output></div>
+</section>
+<main><section><nav><strong id="name">Локальная запись</strong><label>＋ Открыть видео<input type="file" accept="video/*" hidden></label></nav>
+<div id="screen"><div id="intro"><span>▷</span><h2>Выберите видеозапись</h2>Перетащите файл сюда или нажмите «Открыть видео»</div>
+<video controls hidden playsinline></video></div>
+<footer><button id="mark" disabled>＋ Закладка</button><button id="detect" disabled>Анализ кадра</button><output></output></footer></section>
+<aside><nav>События <span id="count">0</span></nav><div id="events"></div><p>Нажмите на событие для перехода к кадру. Список хранится до смены видео или закрытия страницы.</p></aside></main>
+<script type="module" src="/ops.js"></script><script type="module" src="/app.js"></script></html>

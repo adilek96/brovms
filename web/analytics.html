@@ -1,0 +1,40 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>broVMS · Аналитика</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/ops.css"><link rel="stylesheet" href="/analytics.css">
+<header><b>bro<span>VMS</span></b><a href="/live.html">Наблюдение</a><a href="/">Видеоархив</a><a href="/ops.html">Объект</a><a aria-current="page" href="/analytics.html">Аналитика</a></header>
+<div class="top"><h1>Аналитика камер</h1><select id="camera" aria-label="Камера"></select><button id="reload">Обновить</button><button id="save" class="primary" disabled>Сохранить правила</button></div>
+<div id="msg" role="status"></div>
+<main id="desk" hidden>
+<div>
+<section>
+<nav>Область анализа <span id="connection"></span></nav>
+<div class="pad">
+<div class="row" id="tools"><button data-tool="line">Линия</button><button data-tool="zone">Рабочая зона</button><button data-tool="exclude">Исключение</button><button id="clear">Сбросить</button></div>
+<div class="view"><canvas id="scene" width="960" height="540" aria-label="Редактор линии и многоугольных зон"></canvas></div>
+<p id="guide"></p>
+<div class="row"><button id="reverse">Поменять вход и выход</button><button id="snapshot">Обновить кадр</button></div>
+<p id="observations"></p>
+</div>
+</section>
+<section>
+<nav>Пересечения линии <input type="date" id="date" aria-label="Дата подсчёта"></nav>
+<div class="pad"><table><thead><tr><th>Источник</th><th>Люди<br>вход / выход</th><th>Транспорт<br>въезд / выезд</th></tr></thead>
+<tbody><tr><td>Прямой эфир</td><td id="lp">—</td><td id="lc">—</td></tr><tr><td>Видеозапись</td><td id="ap">—</td><td id="ac">—</td></tr></tbody></table>
+<p>Эфир учитывается при открытом просмотре. Архив обновляется после обработки фрагмента. Не складывайте строки за один период.</p></div></section>
+<section><details><summary>Локальная галерея лиц</summary><div class="pad">
+<p>Общая для камер с включённым сравнением. Добавляйте портреты с разрешения человека. На диске остаются имя и зашифрованный шаблон. Возможны ложные совпадения.</p>
+<form id="enroll"><input id="person" placeholder="Имя или код" aria-label="Имя или код" maxlength="48" required><input id="photo" type="file" accept="image/png,image/jpeg" required aria-label="Портрет"><button>Добавить образец</button></form>
+<div id="faceMsg" role="status"></div><div id="gallery"></div></div></details></section>
+</div>
+<div>
+<section><nav>Виды аналитики <span id="total"></span></nav><div class="pad" id="switches"></div></section>
+<section><nav>Параметры камеры</nav><div class="pad">
+<div class="pair"><label>Начало<input id="start" type="time"></label><label>Окончание<input id="end" type="time"></label></div>
+<p>Одинаковое время означает круглосуточную работу.</p>
+<label>Порог объектов YOLOX <span id="percent"></span><input type="range" id="threshold" min=".15" max=".95" step=".05"></label>
+<div class="pair"><label>Интервал, сек.<input id="seconds" min="3" max="3600" type="number"></label><label>Группа от, чел.<input id="group" min="2" max="100" type="number"></label></div>
+<label class="toggle">Отправлять тревоги<input id="notifyEvents" type="checkbox"></label>
+<p>Имена и текст номера видны при просмотре. Журнал хранит только тип события.</p>
+<div class="row"><select id="copy" aria-label="Копировать на камеру"></select><button id="duplicate">Копировать</button></div></div></section>
+</div>
+</main>
+<script type="module" src="/ops.js"></script><script type="module" src="/analytics.js"></script></html>

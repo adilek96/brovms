@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>broVMS · Наблюдение</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="live.css">
+<link rel="stylesheet" href="/ops.css"><header><b>bro<span>VMS</span></b><nav><a aria-current="page" href="/live.html">Наблюдение</a><a href="/">Видеоархив</a><a href="/ops.html">Объект</a><a data-admin hidden href="/analytics.html" target="_blank" rel="noopener">Аналитика</a></nav><small id="summary"></small><time id="clock"></time></header>
+<div class="console">
+<div class="stage"><div class="tools"><strong>Видеостена</strong><div id="layouts"></div><button id="discover" data-admin hidden>Найти камеры</button><button id="add">＋ Добавить камеру</button></div>
+<section hidden id="results"></section><section id="saved" hidden><strong>Сохранённые камеры</strong><div id="items"></div></section>
+<div id="notice" role="status"></div><div id="wall"></div></div>
+<aside>
+<section class="stats"><h2>Сейчас в кадре</h2><div class="counts"><div><span id="people">0</span>Люди</div><div><span id="cars">0</span>Автомобили</div></div><small id="model">Проверка модели…</small></section>
+<section id="control"><h2>Управление PTZ</h2>
+<select aria-label="Камера PTZ" id="channel"><option value="">Выберите камеру</option></select>
+<div class="port"><label>Порт ONVIF<input id="port" value="80" min="1" max="65535" type="number"></label><button id="probe" disabled>Профили</button></div>
+<select aria-label="Профиль ONVIF" id="profile" hidden></select>
+<fieldset disabled id="pad" aria-label="Управление поворотом и масштабом">
+<button data-action="up" aria-label="Вверх">↑</button><button data-action="left" aria-label="Влево">←</button><button data-action="stop" aria-label="Стоп">■</button><button data-action="right" aria-label="Вправо">→</button><button data-action="down" aria-label="Вниз">↓</button>
+<button data-action="in" aria-label="Приблизить">+</button><button data-action="out" aria-label="Отдалить">−</button></fieldset>
+<div id="ptzInfo" role="status">Подключите камеру с поддержкой ONVIF.</div></section>
+<section id="recorder">
+<div class="recHead"><strong>Запись на диск</strong><small id="free"></small><a href="/">Открыть архив →</a></div>
+<label class="remember"><input id="autoRecord" type="checkbox"> Возобновлять следующую запись при запуске broVMS</label>
+<p>Для автозапуска Windows зашифрует адрес и пароль камеры в вашей учётной записи. «Остановить» удалит эти данные и отключит автозапуск.</p>
+<div id="jobs"></div><output id="recError"></output>
+<details data-admin hidden><summary>Хранилище и срок хранения</summary>
+<div class="prefs"><label>Папка на диске<input id="folder" placeholder="D:\Video"></label>
+<label>Хранить дней · 0 без удаления<input id="days" type="number" min="0" max="3650" step="1"></label>
+<button id="apply">Сохранить</button></div>
+<p>Укажите полный путь к существующей папке. Записи появятся в подпапке broVMS-Archive. Срок действует на весь архив, включая прежние папки.</p>
+</details></section>
+</aside></div>
+<dialog><form autocomplete="off">
+<h2>Подключить камеру</h2>
+<label>Название<input name="title" maxlength="50" required placeholder="Въезд"></label>
+<div class="pair"><label>IP камеры или NVR<input name="host" required placeholder="192.168.1.64"></label>
+<label>Порт<input name="port" type="number" value="554" min="1" max="65535" required></label></div>
+<label>Путь RTSP<input name="path" required value="/Streaming/Channels/102"></label>
+<p>Hikvision · 101 — основной поток, 102 — дополнительный. Для сетки лучше выбрать дополнительный.</p>
+<div class="pair"><label>Логин<input name="login" autocomplete="off"></label><label>Пароль<input name="password" type="password" autocomplete="new-password"></label></div>
+<label class="remember"><input type="checkbox" id="remember"> Сохранить камеру на этом ПК</label>
+<p>Сохраняются название, IP, порт, путь и логин. Пароль вводится при каждом подключении. Не указывайте секреты в пути RTSP.</p>
+<output></output><footer><button type="button" id="cancel">Отмена</button><button id="submit">Подключить</button></footer></form></dialog>
+<script type="module" src="/ops.js"></script><script type="module" src="live.js"></script></html>
